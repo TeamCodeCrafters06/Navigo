@@ -1,0 +1,610 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Navigo — Discover</title>
+  <style>
+    :root{
+      --primary:#184d94;
+      --muted:#e9eef3;
+      --card:#ffffff;
+      --accent:#00b4d8;
+      --shadow: 0 6px 18px rgba(16,24,40,0.12);
+      --radius:14px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: "Inter", "Segoe UI", Roboto, Arial, sans-serif;
+      background: #f5f7fa;
+      color:#222;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+
+    /* app container mimicking mobile viewport */
+    .app {
+      max-width:420px;
+      margin: 0 auto;
+      min-height:100vh;
+      background: linear-gradient(#f7f9fb,#f1f4f8 60%);
+      position:relative;
+      overflow:hidden;
+      border-left:1px solid rgba(0,0,0,0.02);
+      border-right:1px solid rgba(0,0,0,0.02);
+    }
+
+    /* header */
+    header {
+      background: var(--primary);
+      padding:16px;
+      padding-bottom:22px;
+      border-bottom-left-radius:20px;
+      border-bottom-right-radius:20px;
+      color: #fff;
+      position:sticky;
+      top:0;
+      z-index:10;
+    }
+    .header-row{
+      display:flex;
+      gap:12px;
+      align-items:center;
+    }
+    .search {
+      flex:1;
+      display:flex;
+      align-items:center;
+      background: #fff;
+      color:#333;
+      border-radius:28px;
+      padding:10px 14px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+    }
+    .search input{
+      border:0;
+      outline:0;
+      font-size:15px;
+      width:100%;
+      color:#333;
+    }
+    .profile-btn{
+      width:44px;height:44px;border-radius:50%;
+      background: rgba(255,255,255,0.95);
+      margin-left:10px;
+      display:flex;align-items:center;justify-content:center;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+      cursor:pointer;
+    }
+    .profile-btn svg{width:22px;height:22px;fill:var(--primary)}
+
+    /* main scrollable content */
+    main{
+      padding:18px;
+      padding-bottom:120px;
+      overflow:auto;
+    }
+
+    /* hero banner */
+    .hero{
+      border-radius:16px;
+      overflow:hidden;
+      position:relative;
+      box-shadow: var(--shadow);
+      background: #111;
+    }
+    .hero img{
+      width:100%;
+      height:190px;
+      object-fit:cover;
+      display:block;
+    }
+    .hero .hero-text{
+      position:absolute;
+      left:18px;right:18px;bottom:18px;
+      color:#fff;
+      font-size:24px;
+      font-weight:700;
+      line-height:1.02;
+      text-shadow: 0 6px 18px rgba(0,0,0,0.45);
+    }
+
+    .section-title{
+      margin:18px 6px 12px;
+      font-weight:700;
+      color:#222;
+      font-size:16px;
+    }
+
+    /* scroll rows */
+    .row{
+      display:flex;
+      gap:12px;
+      overflow-x:auto;
+      padding:10px 6px 2px;
+      -webkit-overflow-scrolling:touch;
+    }
+    .card{
+      min-width:140px;
+      width:140px;
+      background:var(--card);
+      border-radius:14px;
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      text-align:center;
+      cursor:pointer;
+      transition:transform .18s ease, box-shadow .18s ease;
+    }
+    .card:hover{ transform:translateY(-6px); box-shadow: 0 12px 30px rgba(16,24,40,0.18); }
+    .card img{
+      width:100%;
+      height:96px;
+      object-fit:cover;
+      display:block;
+      border-top-left-radius:14px;
+      border-top-right-radius:14px;
+    }
+    .card .caption{
+      padding:8px 6px 12px;
+      font-weight:600;
+      font-size:13px;
+      color:#333;
+    }
+
+    /* offer cards */
+    .offer-card{
+      min-width:210px;
+      height:100px;
+      border-radius:12px;
+      color:#fff;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-weight:700;
+      font-size:15px;
+      box-shadow:var(--shadow);
+      cursor:pointer;
+    }
+    .offer-card.orange{ background: linear-gradient(135deg,#ff9a3c,#ff5e4b) }
+    .offer-card.purple{ background: linear-gradient(135deg,#7f5af0,#4b6ef7) }
+    .offer-card.teal{ background: linear-gradient(135deg,#00b4d8,#0077b6) }
+
+    /* activities */
+    .activity{
+      width:128px;
+      min-width:128px;
+      height:100px;
+      background:#fff;
+      border-radius:12px;
+      overflow:hidden;
+      position:relative;
+      box-shadow: var(--shadow);
+      cursor:pointer;
+    }
+    .activity img{ width:100%; height:100%; object-fit:cover; display:block; filter:brightness(.68) }
+    .activity span{
+      position:absolute; left:10px; bottom:10px; color:#fff; font-weight:700; font-size:13px; text-shadow:0 6px 16px rgba(0,0,0,0.5)
+    }
+
+    /* travel services / local vehicle */
+    .service{
+      width:120px;
+      min-width:120px;
+      height:90px;
+      border-radius:12px;
+      background:#fff;
+      box-shadow:var(--shadow);
+      text-align:center;
+      padding:10px 8px;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      align-items:center;
+      gap:6px;
+      cursor:pointer;
+      font-weight:700;
+    }
+
+    /* bottom nav */
+    .bottom-nav{
+      position:fixed;
+      bottom:0;
+      left:0;
+      right:0;
+      display:flex;
+      gap:0;
+      justify-content:space-around;
+      padding:12px 6px;
+      background:#fff;
+      border-top:1px solid rgba(0,0,0,0.05);
+      max-width:420px;
+      margin:0 auto;
+    }
+    .bottom-nav button{
+      border:0;
+      background:transparent;
+      font-size:12px;
+      color:#666;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:6px;
+      cursor:pointer;
+    }
+    .bottom-nav button.active{ color:var(--primary); font-weight:700 }
+
+    /* modal */
+    .modal-backdrop{ position:fixed; inset:0; background:rgba(0,0,0,0.45); display:none; align-items:center; justify-content:center; z-index:40; padding:20px; }
+    .modal{ background:#fff; width:100%; max-width:420px; border-radius:12px; padding:18px; box-shadow: 0 20px 60px rgba(10,20,40,0.28); }
+    .modal h3{ margin:0 0 12px; }
+    .modal label{ display:block; font-size:13px; margin-top:8px; color:#333 }
+    .modal input, .modal select{ width:100%; padding:10px; margin-top:6px; border-radius:8px; border:1px solid #e6e9ef; }
+    .modal .row{ overflow:visible; padding:0; }
+
+    /* responsive tweaks */
+    @media (max-width:420px){
+      .hero img{ height:180px }
+      .app{ box-shadow:none; border-radius:0 }
+    }
+  </style>
+</head>
+<body>
+  <div class="app" role="application" aria-label="Navigo travel app (demo)">
+
+    <!-- HEADER -->
+    <header>
+      <div class="header-row">
+        <div class="search" role="search" aria-label="Search destinations">
+          <svg width="18" height="18" viewBox="0 0 24 24" style="margin-right:8px;opacity:.7">
+            <path fill="#9aa8bf" d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zM10 15a5 5 0 110-10 5 5 0 010 10z"/>
+          </svg>
+          <input id="searchInput" placeholder="Where do you want to go?" />
+        </div>
+
+        <button class="profile-btn" title="Profile" onclick="showPage('profile')">
+          <svg viewBox="0 0 24 24"><path d="M12 12c2.7 0 5-2.3 5-5s-2.3-5-5-5-5 2.3-5 5 2.3 5 5 5zm0 2c-4 0-7 2-7 4v1h14v-1c0-2-3-4-7-4z"></path></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN -->
+    <main id="discover">
+
+      <!-- HERO -->
+      <section class="hero" aria-label="Hero banner">
+        <!-- hero image (beach / sunrise) -->
+        <img alt="Tropical sunrise" src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1400&q=80">
+        <div class="hero-text">Explore the World,<br>One Trip at a Time</div>
+      </section>
+
+      <!-- OFFERS -->
+      <div class="section-title">Special Offers</div>
+      <div class="row offer-row" role="list" aria-label="Offers">
+        <div class="offer-card orange" onclick="openOffer('Flights - 30% Off')">🔥 30% off Flights</div>
+        <div class="offer-card purple" onclick="openOffer('Hotels - 20% Off')">🏨 Luxury Hotels - 20%</div>
+        <div class="offer-card teal" onclick="openOffer('Train Discounts')">🚆 Train Discounts</div>
+        <div class="offer-card orange" onclick="openOffer('Car Rentals 20% Off')">🚗 Car Rentals 20% Off</div>
+      </div>
+
+      <!-- POPULAR DESTINATIONS -->
+      <div class="section-title">Popular Destinations</div>
+      <div class="row" role="list" aria-label="Popular Destinations">
+        <div class="card" onclick="openDestination('Paris, France')">
+          <img alt="Eiffel Tower, Paris" src="https://upload.wikimedia.org/wikipedia/commons/a/a8/Tour_Eiffel_Wikimedia_Commons.jpg">
+          <div class="caption">Paris, France</div>
+        </div>
+
+        <div class="card" onclick="openDestination('Kyoto, Japan')">
+          <img alt="Kyoto Kiyomizu-dera" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTmKEB6yNbIybC4yhIXhWnwuG0CBgk1g18ddw&s">
+          <div class="caption">Kyoto, Japan</div>
+        </div>
+
+        <div class="card" onclick="openDestination('Santorini, Greece')">
+          <img alt="Santorini, Greece" src="https://upload.wikimedia.org/wikipedia/commons/d/d9/Santorini%2C_Greece_%2837688084205%29.jpg">
+          <div class="caption">Santorini, Greece</div>
+        </div>
+
+        <div class="card" onclick="openDestination('Dubai, UAE')">
+          <img alt="Dubai skyline" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTFRjHA3v482dfd_NngXbgcvzoPXmsvnBDx1A&s">
+          <div class="caption">Dubai, UAE</div>
+        </div>
+      </div>
+
+      <!-- EXPERIENCES -->
+      <div class="section-title">Experiences & Activities</div>
+      <div class="row activity-row" role="list" aria-label="Experiences">
+        <div class="activity" onclick="openActivity('Food Tours')">
+          <img alt="Food Tours" src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=800&q=80">
+          <span>Food Tours</span>
+        </div>
+
+        <div class="activity" onclick="openActivity('Hiking Adventures')">
+          <img alt="Hiking trail" src="https://upload.wikimedia.org/wikipedia/commons/2/25/Mountain_hiker_%28Unsplash%29.jpg">
+          <span>Hiking Adventures</span>
+        </div>
+
+        <div class="activity" onclick="openActivity('Museum Passes')">
+          <img alt="Museum Interior" src="https://upload.wikimedia.org/wikipedia/commons/6/68/MuseumInterior.jpg">
+          <span>Museum Passes</span>
+        </div>
+
+        <div class="activity" onclick="openActivity('Local Culture')">
+          <img alt="Local culture" src="https://images.unsplash.com/photo-1504198453319-5ce911bafcde?auto=format&fit=crop&w=800&q=80">
+          <span>Local Culture</span>
+        </div>
+
+        <div class="activity" onclick="openActivity('Local Festivals')">
+          <img alt="Festival crowd" src="https://upload.wikimedia.org/wikipedia/commons/6/6b/French_Quarter_Festival_2012_crowd.jpg">
+          <span>Local Festivals</span>
+        </div>
+
+        <div class="activity" onclick="openActivity('Boating')">
+          <img alt="Boating" src="https://images.unsplash.com/photo-1508672019048-805c876b67e2?auto=format&fit=crop&w=800&q=80">
+          <span>Boating</span>
+        </div>
+      </div>
+
+      <!-- Travel Services -->
+      <div class="section-title">Travel Services</div>
+      <div class="row" role="list" aria-label="Travel Services">
+        <div class="service" onclick="openBooking('Flights')">
+          <img src="https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=80&q=60" alt="" style="width:48px;height:48px;border-radius:8px;object-fit:cover">
+          <div style="font-size:13px;margin-top:6px">Flights</div>
+        </div>
+
+        <div class="service" onclick="openBooking('Hotels')">
+          <img src="https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=80&q=60" alt="" style="width:48px;height:48px;border-radius:8px;object-fit:cover">
+          <div style="font-size:13px;margin-top:6px">Hotels</div>
+        </div>
+
+        <div class="service" onclick="openBooking('Trains')">
+          <img src="https://images.unsplash.com/photo-1501577316686-a5cbf6c1df7f?auto=format&fit=crop&w=80&q=60" alt="" style="width:48px;height:48px;border-radius:8px;object-fit:cover">
+          <div style="font-size:13px;margin-top:6px">Trains</div>
+        </div>
+
+        <div class="service" onclick="openBooking('Vehicles')">
+          <img src="https://images.unsplash.com/photo-1542362567-b07e54358753?auto=format&fit=crop&w=80&q=60" alt="" style="width:48px;height:48px;border-radius:8px;object-fit:cover">
+          <div style="font-size:13px;margin-top:6px">Rent a Vehicle</div>
+        </div>
+      </div>
+
+      <!-- Local Vehicle Hire -->
+      <div class="section-title">Local Vehicle Hire</div>
+      <div class="row">
+        <div class="activity" onclick="openHire('Rickshaw')">
+          <img alt="Rickshaw" src="https://upload.wikimedia.org/wikipedia/commons/8/81/Rickshaw.jpg">
+          <span>Rickshaw</span>
+        </div>
+
+        <div class="activity" onclick="openHire('Local Bus')">
+          <img alt="Bus" src="https://upload.wikimedia.org/wikipedia/commons/2/25/Buses.jpg">
+          <span>Local Bus</span>
+        </div>
+
+        <div class="activity" onclick="openHire('Taxi')">
+          <img alt="Taxi" src="https://upload.wikimedia.org/wikipedia/commons/0/03/TAXI.jpg">
+          <span>Taxi</span>
+        </div>
+
+        <div class="activity" onclick="openHire('Bike')">
+          <img alt="Bike" src="https://images.unsplash.com/photo-1518684079-3c830dcef090?auto=format&fit=crop&w=800&q=80">
+          <span>Bike</span>
+        </div>
+
+        <div class="activity" onclick="openHire('Car')">
+          <img alt="Car Rental" src="https://images.unsplash.com/photo-1549921296-3a28e17301f4?auto=format&fit=crop&w=800&q=80">
+          <span>Car</span>
+        </div>
+      </div>
+
+      <!-- Extras below (if screen not fit, user can scroll) -->
+      <div class="section-title">More for you</div>
+      <div class="row">
+        <div class="card" onclick="openDestination('Bali, Indonesia')">
+          <img alt="Bali" src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=800&q=80">
+          <div class="caption">Bali, Indonesia</div>
+        </div>
+
+        <div class="card" onclick="openDestination('Maldives')">
+          <img alt="Maldives" src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=800&q=80">
+          <div class="caption">Maldives</div>
+        </div>
+
+        <div class="card" onclick="openDestination('Istanbul')">
+          <img alt="Istanbul" src="https://images.unsplash.com/photo-1505765051862-76e8f5ee8c88?auto=format&fit=crop&w=800&q=80">
+          <div class="caption">Istanbul</div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Bottom nav -->
+    <nav class="bottom-nav" role="navigation" aria-label="Bottom navigation">
+      <button class="active" onclick="showPage('discover', this)"><svg width="20" height="20" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2L15 8l6 1-4 4 1 6-6-3-6 3 1-6-4-4 6-1z"/></svg>Discover</button>
+      <button onclick="showPage('search', this)"><svg width="20" height="20" viewBox="0 0 24 24"><path fill="currentColor" d="M15.5 14h-.79l-.28-.27A6.472 6.472 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5z"/></svg>Search</button>
+      <button onclick="showPage('trips', this)"><svg width="20" height="20" viewBox="0 0 24 24"><path fill="currentColor" d="M20 8h-3l-1-2H8L7 8H4v11h16z"/></svg>Trips</button>
+      <button onclick="showPage('favorites', this)"><svg width="20" height="20" viewBox="0 0 24 24"><path fill="currentColor" d="M12 21s-1-.7-1.6-1.2C5.6 15.4 2 12.2 2 8.7 2 6 4 4 6.6 4A5.9 5.9 0 0112 7.2 5.9 5.9 0 0117.4 4C20 4 22 6 22 8.7c0 3.5-3.6 6.7-8.4 11.1C13 20.3 12 21 12 21z"/></svg>Favorites</button>
+      <button onclick="showPage('profile', this)"><svg width="20" height="20" viewBox="0 0 24 24"><path fill="currentColor" d="M12 12a5 5 0 100-10 5 5 0 000 10zm0 2c-5 0-8 2.7-8 6v2h16v-2c0-3.3-3-6-8-6z"/></svg>Profile</button>
+    </nav>
+
+    <!-- Hidden pages for navigation -->
+    <main id="search" class="page" style="display:none;padding:18px;padding-bottom:120px">
+      <h2 style="margin-top:6px">Search</h2>
+      <p>Search destinations, flights, hotels, trains and more. (Demo page)</p>
+      <label>Quick search</label>
+      <input placeholder="Search e.g. Paris flights"/>
+    </main>
+
+    <main id="trips" class="page" style="display:none;padding:18px;padding-bottom:120px">
+      <h2>Trips</h2>
+      <p>Your upcoming bookings will appear here.</p>
+    </main>
+
+    <main id="favorites" class="page" style="display:none;padding:18px;padding-bottom:120px">
+      <h2>Favorites</h2>
+      <p>Saved places & activities.</p>
+    </main>
+
+    <main id="profile" class="page" style="display:none;padding:18px;padding-bottom:120px">
+      <h2>Profile</h2>
+      <p>Manage your account — login, sign up, forgot password, etc.</p>
+      <button onclick="openAuth('login')">Log In</button>
+      <button onclick="openAuth('signup')">Sign Up</button>
+    </main>
+
+    <!-- Modal backdrop (reused for various modal dialogs) -->
+    <div id="modalBackdrop" class="modal-backdrop" role="dialog" aria-hidden="true">
+      <div class="modal" role="document" aria-modal="true">
+        <button style="float:right;margin:-8px -8px 0 0;border:0;background:transparent;font-size:20px;cursor:pointer" onclick="closeModal()">✕</button>
+        <div id="modalContent">
+          <!-- content injected by JS -->
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // Simple page switching (bottom nav)
+    function showPage(id, btn){
+      // hide all .page + main discover
+      document.querySelectorAll('.page, main#discover').forEach(el=>{
+        el.style.display = 'none';
+      });
+      // show discover if id === 'discover'
+      if(id === 'discover'){
+        document.querySelector('main#discover').style.display = 'block';
+      } else {
+        document.getElementById(id).style.display = 'block';
+      }
+      // update bottom nav active states
+      document.querySelectorAll('.bottom-nav button').forEach(b=>b.classList.remove('active'));
+      if(btn) btn.classList.add('active');
+      else {
+        // sync by id
+        const map = {discover:0, search:1, trips:2, favorites:3, profile:4};
+        const index = map[id] || 0;
+        document.querySelectorAll('.bottom-nav button')[index].classList.add('active');
+      }
+      // scroll to top of page container
+      window.scrollTo({top:0,behavior:'smooth'});
+    }
+
+    // Modal helpers
+    const modalBackdrop = document.getElementById('modalBackdrop');
+    function openModal(contentHtml){
+      document.getElementById('modalContent').innerHTML = contentHtml;
+      modalBackdrop.style.display = 'flex';
+      modalBackdrop.setAttribute('aria-hidden','false');
+    }
+    function closeModal(){
+      modalBackdrop.style.display = 'none';
+      modalBackdrop.setAttribute('aria-hidden','true');
+    }
+
+    // Open Offer
+    function openOffer(title){
+      openModal(`<h3>${title}</h3>
+      <p>Limited-time deals. Tap Book to go to booking.</p>
+      <div style="margin-top:12px"><button onclick="alert('Going to bookings (demo)');">Book Now</button></div>`);
+    }
+    // Destination details
+    function openDestination(name){
+      openModal(`<h3>${name}</h3><p>Explore flights, hotels and activities for <strong>${name}</strong>.</p>
+      <div style="margin-top:12px;display:flex;gap:8px">
+        <button onclick="openBooking('Flights')">Flights</button>
+        <button onclick="openBooking('Hotels')">Hotels</button>
+        <button onclick="openActivity('Experiences')">Experiences</button>
+      </div>`);
+    }
+    // Activity info
+    function openActivity(name){
+      openModal(`<h3>${name}</h3><p>Browse ${name} options and local partners.</p>
+      <div style="margin-top:12px"><button onclick="alert('Show ${name} listings (demo)')">View ${name}</button></div>`);
+    }
+
+    // Booking modal for Flights / Hotels / Trains / Vehicles
+    function openBooking(type){
+      const html = `<h3>${type} booking</h3>
+        <label>From</label><input placeholder="City or airport" id="from">
+        <label>To</label><input placeholder="City or airport" id="to">
+        <label>Date</label><input type="date" id="date">
+        <label>Passengers</label>
+        <select id="pax"><option>1</option><option>2</option><option>3</option><option>4</option></select>
+        <div style="display:flex;gap:8px;margin-top:12px">
+          <button onclick="doBook('${type}')">Search ${type}</button>
+          <button onclick="closeModal()">Cancel</button>
+        </div>`;
+      openModal(html);
+    }
+
+    function doBook(type){
+      const from = document.getElementById('from') ? document.getElementById('from').value : '';
+      const to = document.getElementById('to') ? document.getElementById('to').value : '';
+      const date = document.getElementById('date') ? document.getElementById('date').value : '';
+      closeModal();
+      alert(`Searching ${type}:\nFrom: ${from}\nTo: ${to}\nDate: ${date}\n\n(This is a demo; integrate with backend APIs to make it functional.)`);
+    }
+
+    // Local hire
+    function openHire(name){
+      openModal(`<h3>Hire ${name}</h3><p>Select pickup point, time, and see estimated fares.</p>
+        <label>Pickup</label><input placeholder="Address / landmark">
+        <label>Time</label><input type="datetime-local">
+        <div style="margin-top:12px"><button onclick="alert('Request sent (demo)')">Request ${name}</button></div>`);
+    }
+
+    // Quick activity: open auth (login/signup/forgot)
+    function openAuth(mode){
+      if(mode === 'login'){
+        openModal(`<h3>Log In</h3>
+          <label>Email</label><input id="authEmail" placeholder="you@example.com">
+          <label>Password</label><input id="authPass" type="password" placeholder="••••••">
+          <div style="display:flex;gap:8px;margin-top:12px">
+            <button onclick="doAuth('login')">Log In</button>
+            <button onclick="openAuth('forgot')">Forgot?</button>
+          </div>
+          <p style="margin-top:10px;font-size:13px">Don't have an account? <a href="#" onclick="openAuth('signup');return false;">Sign up</a></p>`);
+      } else if(mode === 'signup'){
+        openModal(`<h3>Sign Up</h3>
+          <label>Name</label><input id="suName" placeholder="Full name">
+          <label>Email</label><input id="suEmail" placeholder="you@example.com">
+          <label>Password</label><input id="suPass" type="password" placeholder="Choose a password">
+          <div style="margin-top:12px"><button onclick="doAuth('signup')">Create account</button></div>`);
+      } else if(mode === 'forgot'){
+        openModal(`<h3>Forgot Password</h3>
+          <label>Email</label><input id="fpEmail" placeholder="you@example.com">
+          <div style="margin-top:12px"><button onclick="doAuth('forgot')">Reset Password</button></div>`);
+      }
+    }
+
+    function doAuth(action){
+      if(action === 'login'){
+        const email = document.getElementById('authEmail').value || '';
+        const pass = document.getElementById('authPass').value || '';
+        closeModal();
+        alert(`Logging in (demo). email: ${email}`);
+      } else if(action === 'signup'){
+        const name = document.getElementById('suName').value || '';
+        const email = document.getElementById('suEmail').value || '';
+        closeModal();
+        alert(`Sign up (demo). Thank you, ${name}`);
+      } else if(action === 'forgot'){
+        const e = document.getElementById('fpEmail').value || '';
+        closeModal();
+        alert(`Password reset link sent to ${e} (demo).`);
+      }
+    }
+
+    // small utilities: close modal when backdrop clicked (but not when content clicked)
+    modalBackdrop.addEventListener('click', function(e){
+      if(e.target === modalBackdrop) closeModal();
+    });
+
+    // initial accessibility focus
+    window.addEventListener('DOMContentLoaded', function() {
+      document.getElementById('searchInput').focus();
+    });
+  </script>
+</body>
+</html>

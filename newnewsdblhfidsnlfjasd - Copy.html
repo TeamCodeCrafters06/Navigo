@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Navigo Login</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background-image: url('navigo.jpg');
+      background-position: center; /* Centers the image */
+      background-repeat: no-repeat; /* Prevents the image from repeating */
+      background-size: contain; /* Scales the image to cover the entire element */
+      background-attachment: fixed; /* Keeps the image fixed when scrolling */
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .overlay {
+      background: rgba(0, 0, 0, 0.6);
+      padding: 40px 25px;
+      border-radius: 15px;
+      width: 100%;
+      max-width: 350px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      color: #fff;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+    }
+
+    .logo {
+      width: 120px;
+      margin-bottom: 20px;
+    }
+
+    .title {
+      text-align: center;
+      font-size: 20px;
+      font-weight: bold;
+      margin-bottom: 30px;
+    }
+
+    .input-box {
+      width: 100%;
+      margin-bottom: 15px;
+    }
+
+    .input-box input {
+      width: 100%;
+      padding: 12px 15px;
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
+    }
+
+    .forgot {
+      align-self: flex-end;
+      margin-bottom: 20px;
+      font-size: 13px;
+      color: #cce0ff;
+      cursor: pointer;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: #007bff;
+      color: #fff;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-bottom: 20px;
+      transition: background 0.3s;
+    }
+
+    .btn:hover {
+      background: #0056b3;
+    }
+
+    .socials {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .socials img {
+      width: 35px;
+      height: 35px;
+      cursor: pointer;
+    }
+
+    .signup {
+      font-size: 14px;
+    }
+
+    .signup a {
+      color: #4da6ff;
+      text-decoration: none;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="overlay">
+    <!-- Logo -->
+    <!-- Title -->
+    <div class="title">Explore the World <br> with NAVIGO</div>
+
+    <!-- Input Fields -->
+    <div class="input-box">
+      <input type="text" placeholder="Email or Username">
+    </div>
+    <div class="input-box">
+      <input type="password" placeholder="Password">
+    </div>
+
+    <!-- Forgot Password -->
+    <div class="forgot">Forgot Password?</div>
+
+    <!-- Login Button -->
+     <a href="tt.html">
+      <button class="btn">Log In</button>
+     </a>
+
+    <!-- Social login -->
+    <div class="socials">
+      <img src="https://img.icons8.com/color/48/google-logo.png" alt="Google">
+      <img src="https://img.icons8.com/ios-filled/50/ffffff/mac-os.png" alt="Apple">
+    </div>
+
+    <!-- Signup -->
+    <div class="signup">
+      Don’t have an account? <a href="#">Sign Up</a>
+    </div>
+  </div>
+</body>
+</html>
